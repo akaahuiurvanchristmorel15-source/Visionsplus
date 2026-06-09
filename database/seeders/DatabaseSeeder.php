@@ -5,7 +5,8 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User; // Ajouté pour la gestion des utilisateurs
+use Faker\Factory as Faker;
+use App\Models\User; 
 use App\Models\Game;
 use App\Models\GameCell;
 use App\Models\Prediction;
@@ -15,26 +16,30 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Initialisation de Faker pour éviter l'erreur de fonction globale indéfinie
+        $faker = Faker::create();
+
         $this->command->info('Configuring users and admin accounts...');
 
         // ── 1. CRÉATION DU COMPTE ADMINISTRATEUR ──────────────────────────────
         $admin = User::updateOrCreate(
-            ['email' => 'admin@minespredictor.com'], // Évite les doublons si exécuté plusieurs fois
+            ['email' => 'admin@minespredictor.com'], 
             [
                 'name'      => 'Super Admin',
-                'password'  => Hash::make('admin123'), // À modifier en production
+                'password'  => Hash::make('admin123'), 
                 'role'      => 'admin',
-                'credits'   => 999999, // Crédits quasi-infinis pour l'admin
+                'credits'   => 999999, 
                 'is_active' => true,
             ]
         );
         $this->command->info('👤 Admin account created: admin@minespredictor.com (password: admin123)');
+        
 
-        // ── 2. CRÉATION DE QUELQUES UTILISATEURS DE TEST POUR L'ADMIN ─────────
+        // ── 2. CRÉATION DES UTILISATEURS DE TEST ──────────────────────────────
         $testUsers = [
-            ['name' => 'Jean Dupont', 'email' => 'jean@test.com', 'credits' => 15, 'active' => true],
-            ['name' => 'Marie Connor', 'email' => 'marie@test.com', 'credits' => 0, 'active' => true],
-            ['name' => 'Utilisateur Suspect', 'email' => 'banned@test.com', 'credits' => 120, 'active' => false],
+            ['name' => 'John Doe', 'email' => 'john@minespredictor.com', 'credits' => 500, 'active' => true],
+            ['name' => 'Jane Smith', 'email' => 'jane@minespredictor.com', 'credits' => 1200, 'active' => true],
+            ['name' => 'Test Profile', 'email' => 'test@minespredictor.com', 'credits' => 50, 'active' => false],
         ];
 
         foreach ($testUsers as $u) {
@@ -67,8 +72,8 @@ class DatabaseSeeder extends Seeder
                 'num_mines'          => $numMines,
                 'num_stars'          => $numStars,
                 'bet_amount'         => 100.00,
-                'status'             => fake()->randomElement(['won', 'lost', 'won']),
-                'multiplier_reached' => fake()->randomFloat(4, 1.06, 4.50),
+                'status'             => $faker->randomElement(['won', 'lost', 'won']),
+                'multiplier_reached' => $faker->randomFloat(4, 1.06, 4.50),
                 'grid_config'        => [],
             ]);
 
@@ -97,7 +102,7 @@ class DatabaseSeeder extends Seeder
                     'row'      => $pos['row'],
                     'col'      => $pos['col'],
                     'type'     => 'star',
-                    'revealed' => fake()->boolean(40),
+                    'revealed' => $faker->boolean(40),
                 ]);
             }
         }
